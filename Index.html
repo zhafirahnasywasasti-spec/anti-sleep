@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anti-Sleep Monitor</title>
+<style>
+:root{--asp:#1f2933;--ink:#2b3640;--road:#f5b800;--ok:#1f9d6b;--bad:#d8332f;--paper:#f2f4f7;--line:#dde3ea;--mut:#66727f;--blue:#2169a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:15px/1.55 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
+body.alarm{animation:flash .6s infinite}
+@keyframes flash{50%{background:#ffd5d3}}
+@media(prefers-reduced-motion:reduce){body.alarm{animation:none;background:#ffd5d3}}
+header{background:var(--asp);color:#fff;padding:18px max(18px,5vw) 22px;position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--road) 0 28px,transparent 28px 48px)}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{flex:none}
+.brand b{font-size:20px;letter-spacing:.2px;display:block}.brand span{font-size:13px;color:#b9c4cf}
+header small{color:#8d9aa7}
+main{max-width:1040px;margin:26px auto;padding:0 16px}
+h1,h2,h3{margin:0;color:var(--asp)}h2{font-size:20px;margin-bottom:6px}
+.muted{color:var(--mut);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:6px 0 10px}
+.hero h1{font-size:clamp(28px,4.6vw,44px);line-height:1.1;font-weight:800;margin-bottom:14px}
+.hero p{max-width:46ch;margin:0 0 18px;font-size:16px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:center}
+.steps i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--road);color:var(--asp);font-style:normal;font-weight:800;display:grid;place-items:center}
+.form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 32px #1f293314}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.field input,.field select{width:100%;padding:12px;border:1px solid #cdd6df;border-radius:8px;font:inherit;background:#fff}
+button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+.primary{background:var(--road);color:var(--asp)}.primary:hover{background:#e0a900}
+.dark{background:var(--asp);color:#fff}.soft{background:#e8eef4;color:var(--asp)}.danger{background:#fdecea;color:var(--bad)}
+.wide{width:100%;margin:14px 0 0;padding:14px;font-size:16px}
+button:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8cc0ee;outline-offset:2px}
+.linkbtn{background:none;color:var(--blue);padding:6px 0;margin:10px 0 0;text-decoration:underline;font-weight:400}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cam{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:16px}
+.videoBox{position:relative;background:#0f1a24;border-radius:14px;min-height:260px;display:grid;place-items:center;overflow:hidden;color:#cfd9e3;text-align:center}
+video{width:100%;max-height:460px;object-fit:cover;transform:scaleX(-1);display:block}#placeholder{padding:35px}
+.pill{position:absolute;left:12px;top:12px;padding:6px 12px;border-radius:99px;background:#fffffff2;font-weight:800;font-size:13px}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.lane{margin:14px 0 4px}.lane .track{height:16px;border-radius:8px;background:#2b3640;position:relative;overflow:hidden}
+.lane .fill{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(90deg,var(--road) 0 22px,transparent 22px 36px);transition:width .15s linear}
+.lane.hot .fill{background:repeating-linear-gradient(90deg,#ff5a52 0 22px,transparent 22px 36px)}
+.lane .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{background:#f6f8fa;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--mut)}
+.stat b{display:block;font-size:20px;color:var(--asp);margin-top:2px}
+.side .stat{margin-bottom:10px}
+.notice{padding:12px;border-radius:9px;background:#fff7e0;color:#6e5212;font-size:12px;line-height:1.5;margin-top:14px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e8edf2;white-space:nowrap}th{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.row .field{flex:1;min-width:160px}
+.check{display:flex;align-items:center;gap:8px;margin:10px 0}.check input{width:auto}
+@media(max-width:760px){.hero,.cam{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f5b800"/><path d="M6 20c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S10 27 6 20z" fill="#1f2933"/><circle cx="20" cy="20" r="5.5" fill="#f5b800"/></svg>
+<div><b>Anti-Sleep Monitor</b><span>Tetap terjaga di balik kemudi</span></div></div>
+<small>SIM PKB · PKTJ</small>
+</header>
+<main>
+
+<!-- Beranda pengunjung -->
+<section id="entry">
+<div class="hero">
+<div>
+<h1>Mata terpejam terlalu lama? Alarm akan membangunkan Anda.</h1>
+<p>Kamera memantau kedipan dan lama mata terpejam. Bila melewati batas yang ditetapkan, alarm suara berbunyi dan layar berkedip merah.</p>
+<ul class="steps"><li><i>1</i>Isi biodata singkat</li><li><i>2</i>Aktifkan kamera dan naikkan volume</li><li><i>3</i>Jaga mata tetap terbuka selama berkendara</li></ul>
+</div>
+<form id="bioForm" class="form">
+<h2>Mulai pemantauan</h2><p class="muted" style="margin:0 0 14px">Data hanya dipakai untuk catatan sesi.</p>
+<div class="grid">
+<div class="field"><label for="name">Nama lengkap *</label><input id="name" required maxlength="80" autocomplete="name"></div>
+<div class="field"><label for="identity">NIM / ID pengunjung *</label><input id="identity" required maxlength="40"></div>
+<div class="field"><label for="vehicle">Jenis kendaraan</label><select id="vehicle"><option>Mobil penumpang</option><option>Bus</option><option>Truk / kendaraan barang</option><option>Lainnya</option></select></div>
+<div class="field"><label for="plate">Nomor kendaraan (opsional)</label><input id="plate" maxlength="15" placeholder="G 1234 AB"></div>
+</div>
+<button class="primary wide" type="submit">Masuk dashboard</button>
+<button class="linkbtn" id="toAdmin" type="button">Login admin</button>
+</form>
+</div>
+</section>
+
+<!-- Login admin -->
+<section id="adminLogin" class="card hidden">
+<h2>Login Admin</h2><p class="muted">Khusus pengelola sistem.</p>
+<form id="loginForm" style="max-width:380px">
+<div class="field"><label for="admUser">Username</label><input id="admUser" required autocomplete="username"></div>
+<div class="field" style="margin-top:10px"><label for="admPass">Password</label><input id="admPass" type="password" required autocomplete="current-password"></div>
+<div id="loginError" class="notice hidden" style="background:#fdecea;color:#a12a2a" role="alert"></div>
+<button class="primary" id="loginBtn" type="submit" style="margin-top:14px">Masuk</button><button class="soft" id="loginBack" type="button">Kembali</button>
+</form>
+</section>
+
+<!-- Panel admin -->
+<section id="adminPanel" class="hidden">
+<div class="card">
+<div class="bar"><div><h2>Panel Admin</h2><p class="muted" style="margin:0">Atur ambang peringatan dan lihat log semua pengunjung.</p></div>
+<div><a id="sheetLink" class="muted" target="_blank" rel="noopener">Buka Google Sheet</a> <button class="danger" id="admLogout">Keluar</button></div></div>
+<div class="row" style="margin-top:12px"><div class="field"><label for="setThreshold">Ambang mata terpejam (detik)</label><input id="setThreshold" type="number" min="0.5" max="10" step="0.1"></div>
+<div><button class="primary" id="saveSettings">Simpan</button><button class="soft" id="testSound">Uji suara</button></div></div>
+<label class="check"><input type="checkbox" id="setSound"> Bunyikan alarm suara saat melewati ambang</label>
+<p class="muted" id="settingsMsg" role="status"></p>
+</div>
+<div class="card"><div class="bar"><h2>Log Peristiwa</h2><button class="soft" id="refreshLogs">Muat ulang</button></div>
+<div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Nama</th><th>NIM/ID</th><th>Kendaraan</th><th>Plat</th><th>Peristiwa</th><th>Durasi</th><th>Ambang</th></tr></thead><tbody id="logBody"><tr><td colspan="8" class="muted">Memuat…</td></tr></tbody></table></div></div>
+</section>
+
+<!-- Dashboard pengunjung -->
+<section id="dash" class="hidden">
+<div class="card">
+<div class="bar"><div><h2>Halo, <span id="welcome"></span></h2><p class="muted" style="margin:0">Posisikan wajah di tengah gambar dengan cahaya cukup.</p></div><button class="soft" id="exit">Keluar</button></div>
+<div class="cam" style="margin-top:14px">
+<div>
+<div class="videoBox"><video id="video" autoplay muted playsinline class="hidden"></video><div id="placeholder">📷<br><br>Kamera belum aktif</div><div class="pill"><span id="eyeState">BELUM AKTIF</span></div></div>
+<div class="lane" id="lane"><div class="track"><div class="fill" id="laneFill"></div></div><div class="cap"><span>Mata terbuka</span><span id="laneCap">batas —</span></div></div>
+<button id="start" class="primary">Aktifkan kamera</button><button id="stop" class="danger" disabled>Matikan kamera</button>
+</div>
+<div class="side">
+<div class="stat">Status<b id="alarm">NONAKTIF</b></div>
+<div class="stat">Durasi terpejam<b><span id="duration">0.0</span> detik</b></div>
+<div class="stat">Kedipan terhitung<b id="blinkCount">0</b></div>
+<div class="stat">Kamera / model<b id="cameraStatus" style="font-size:15px">Belum aktif</b></div>
+<div class="stat">Skor kedipan<b id="blinkScore">—</b></div>
+<div class="stat">Server<b id="serverInfo" style="font-size:14px">—</b></div>
+</div></div>
+<div id="error" class="notice hidden" role="alert"></div>
+<div class="notice"><b>Batasan:</b> Prototipe edukasi berbasis webcam, bukan alat keselamatan tersertifikasi. Hasil dapat keliru karena cahaya, sudut wajah, kacamata, dan perbedaan pengguna. Ambang waktu adalah parameter usulan makalah, bukan standar medis. Jika mengantuk, berhenti di tempat aman dan beristirahat.</div>
+</div>
+<div class="card"><h2>Riwayat sesi ini</h2><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Status</th><th>Durasi</th></tr></thead><tbody id="history"><tr><td colspan="3" class="muted">Belum ada data.</td></tr></tbody></table></div></div>
+</section>
+</main>
+
+<!-- Skrip klasik: tombol selalu aktif walau model kamera gagal dimuat -->
+<script>
+// Isi dengan URL /exec HANYA bila halaman ini dihosting di luar Apps Script (GitHub Pages, Netlify, dll).
+// Di dalam Apps Script biarkan kosong.
+var API_URL = "";
+
+var $ = function (id) { return document.getElementById(id); };
+var inGas = !!(window.google && google.script && google.script.run);
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (inGas) {
+    return new Promise(function (ok, fail) {
+      google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { fail(new Error(e.message || String(e))); })[fn].apply(null, args);
+    });
+  }
+  if (!API_URL) return Promise.reject(new Error("Server belum terhubung: isi API_URL di Index.html dengan URL /exec Apps Script."));
+  return fetch(API_URL, { method: "POST", body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error); return j.data; });
+}
+
+var stream = null, landmarker = null, rafId = 0, closedAt = null, wasClosed = false;
+var blinkTotal = 0, historyRows = [], settings = { threshold: 1.5, sound: true };
+var visitor = {}, alertFired = false, adminToken = null;
+
+function setPage(which) {
+  ["entry", "adminLogin", "adminPanel", "dash"].forEach(function (id) { $(id).classList.toggle("hidden", id !== which); });
+  window.scrollTo(0, 0);
+}
+
+/* ---- Alarm suara ---- */
+var audioCtx = null, alarmTimer = null, tog = false;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
+}
+function beep() {
+  if (!audioCtx) return;
+  var t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  tog = !tog; o.type = "square"; o.frequency.value = tog ? 880 : 660;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.32);
+}
+function startAlarm() {
+  document.body.classList.add("alarm");
+  if (alarmTimer || !settings.sound) return;
+  unlockAudio(); beep(); alarmTimer = setInterval(beep, 400);
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+}
+function stopAlarm() {
+  document.body.classList.remove("alarm");
+  if (alarmTimer) clearInterval(alarmTimer);
+  alarmTimer = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+/* ---- Pengunjung ---- */
+$("bioForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  visitor = { name: $("name").value.trim(), identity: $("identity").value.trim(), vehicle: $("vehicle").value, plate: $("plate").value.trim() };
+  $("welcome").textContent = visitor.name;
+  setPage("dash");
+  $("serverInfo").textContent = "Menghubungkan…";
+  run("getSettings").then(function (s) {
+    settings = s;
+    $("serverInfo").textContent = "Terhubung"; $("serverInfo").className = "good";
+    $("laneCap").textContent = "batas " + s.threshold.toString().replace(".", ",") + " detik" + (s.sound ? " · suara aktif" : "");
+    send("SESI_MULAI", 0);
+  }).catch(function () {
+    $("serverInfo").textContent = "Tidak terhubung (log tidak tersimpan)"; $("serverInfo").className = "bad";
+    $("laneCap").textContent = "batas 1,5 detik";
+  });
+});
+function send(type, seconds) {
+  run("logEvent", visitor, { type: type, seconds: seconds, threshold: settings.threshold }).catch(function () {});
+}
+function updateState(closed, seconds) {
+  $("eyeState").textContent = closed ? "TERPEJAM" : "TERBUKA / NORMAL";
+  $("eyeState").className = closed ? "bad" : "good";
+  $("duration").textContent = seconds.toFixed(1);
+  var alert = closed && seconds >= settings.threshold;
+  $("alarm").textContent = alert ? "PERINGATAN!" : "NONAKTIF";
+  $("alarm").className = alert ? "bad" : "good";
+  $("laneFill").style.width = Math.min(seconds / settings.threshold, 1) * 100 + "%";
+  $("lane").classList.toggle("hot", alert);
+  if (alert) { startAlarm(); if (!alertFired) { alertFired = true; send("PERINGATAN", seconds); } }
+  else stopAlarm();
+}
+function addHistory(label, seconds) {
+  historyRows.unshift({ t: new Date().toLocaleTimeString("id-ID"), l: label, s: seconds.toFixed(1) + " s" });
+  historyRows = historyRows.slice(0, 30);
+  var tb = $("history"); tb.textContent = "";
+  historyRows.forEach(function (x) { var tr = tb.insertRow(); [x.t, x.l, x.s].forEach(function (v) { tr.insertCell().textContent = v; }); });
+}
+function showError(m) { $("error").textContent = m; $("error").classList.remove("hidden"); }
+
+async function startCamera() {
+  $("error").classList.add("hidden");
+  unlockAudio();
+  $("start").disabled = true;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Akses kamera tidak tersedia atau diblokir oleh halaman ini.");
+    $("cameraStatus").textContent = "Meminta izin kamera…";
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } });
+    $("video").srcObject = stream; await $("video").play();
+    $("video").classList.remove("hidden"); $("placeholder").classList.add("hidden");
+    $("stop").disabled = false;
+    $("cameraStatus").textContent = "Memuat model deteksi…";
+    var mp = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+    var vision = await mp.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    landmarker = await mp.FaceLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "CPU" },
+      runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true
+    });
+    $("cameraStatus").textContent = "Siap";
+    closedAt = null; wasClosed = false; alertFired = false;
+    rafId = requestAnimationFrame(detectFrame);
+  } catch (err) {
+    stopCamera();
+    $("cameraStatus").textContent = "Belum berhasil aktif";
+    showError("Kamera/model gagal dimulai: " + err.message + " Pastikan internet aktif, izin kamera diberikan, dan kamera tidak dipakai aplikasi lain.");
+  } finally { $("start").disabled = false; }
+}
+function detectFrame() {
+  if (!stream || !landmarker) return;
+  var video = $("video");
+  if (video.readyState >= 2) {
+    try {
+      var res = landmarker.detectForVideo(video, performance.now());
+      var blend = res.faceBlendshapes && res.faceBlendshapes[0] && res.faceBlendshapes[0].categories;
+      if (!blend) {
+        $("cameraStatus").textContent = "Wajah belum terdeteksi"; $("blinkScore").textContent = "—";
+        closedAt = null; wasClosed = false; alertFired = false; updateState(false, 0);
+      } else {
+        var get = function (n) { var f = blend.filter(function (x) { return x.categoryName === n; })[0]; return f ? f.score : 0; };
+        var score = (get("eyeBlinkLeft") + get("eyeBlinkRight")) / 2;
+        $("blinkScore").textContent = Math.round(score * 100) + "%";
+        $("cameraStatus").textContent = "Memantau";
+        var now = performance.now(), closed = score > 0.55;
+        if (closed) {
+          if (closedAt === null) closedAt = now;
+          updateState(true, (now - closedAt) / 1000);
+        } else {
+          if (wasClosed && closedAt !== null) {
+            var el = (now - closedAt) / 1000, isAlert = el >= settings.threshold;
+            if (!isAlert) { blinkTotal++; $("blinkCount").textContent = blinkTotal; }
+            addHistory(isAlert ? "Mata terpejam ≥ batas" : "Kedipan", el);
+            if (isAlert) send("TERPEJAM_BERAKHIR", el);
+          }
+          closedAt = null; alertFired = false; updateState(false, 0);
+        }
+        wasClosed = closed;
+      }
+    } catch (err) { showError("Terjadi kendala saat membaca kamera: " + err.message); }
+  }
+  rafId = requestAnimationFrame(detectFrame);
+}
+function stopCamera() {
+  if (rafId) cancelAnimationFrame(rafId); rafId = 0;
+  if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
+  $("video").srcObject = null; $("video").classList.add("hidden"); $("placeholder").classList.remove("hidden");
+  $("stop").disabled = true; $("cameraStatus").textContent = "Kamera dimatikan"; $("blinkScore").textContent = "—";
+  if (landmarker) { landmarker.close(); landmarker = null; }
+  closedAt = null; wasClosed = false; alertFired = false; updateState(false, 0); stopAlarm();
+}
+$("start").addEventListener("click", startCamera);
+$("stop").addEventListener("click", stopCamera);
+$("exit").addEventListener("click", function () { stopCamera(); send("SESI_SELESAI", 0); setPage("entry"); });
+window.addEventListener("pagehide", stopCamera);
+
+/* ---- Admin ---- */
+$("toAdmin").addEventListener("click", function () { $("loginError").classList.add("hidden"); setPage("adminLogin"); $("admUser").focus(); });
+$("loginBack").addEventListener("click", function () { setPage("entry"); });
+$("loginForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  $("loginBtn").disabled = true; $("loginError").classList.add("hidden");
+  run("adminLogin", $("admUser").value.trim(), $("admPass").value).then(function (r) {
+    adminToken = r.token; $("admPass").value = ""; setPage("adminPanel"); return loadAdmin();
+  }).catch(function (err) {
+    $("loginError").textContent = err.message; $("loginError").classList.remove("hidden");
+  }).then(function () { $("loginBtn").disabled = false; });
+});
+function loadAdmin() {
+  $("settingsMsg").textContent = "";
+  return run("adminGetData", adminToken, 200).then(function (d) {
+    $("setThreshold").value = d.settings.threshold; $("setSound").checked = d.settings.sound; $("sheetLink").href = d.sheetUrl;
+    var tb = $("logBody"); tb.textContent = "";
+    if (!d.rows.length) { var c = tb.insertRow().insertCell(); c.colSpan = 8; c.className = "muted"; c.textContent = "Belum ada data."; }
+    d.rows.forEach(function (r) {
+      var tr = tb.insertRow();
+      r.forEach(function (v, i) {
+        var td = tr.insertCell();
+        td.textContent = (i === 6 || i === 7) ? Number(v).toFixed(1) + " s" : v;
+        if (i === 5 && v === "PERINGATAN") td.className = "bad";
+      });
+    });
+  }).catch(function (err) {
+    $("settingsMsg").textContent = err.message;
+    if (/Sesi admin/.test(err.message)) { adminToken = null; setPage("adminLogin"); }
+  });
+}
+$("saveSettings").addEventListener("click", function () {
+  run("adminSaveSettings", adminToken, { threshold: parseFloat($("setThreshold").value), sound: $("setSound").checked })
+    .then(function (s) { $("setThreshold").value = s.threshold; $("settingsMsg").textContent = "Pengaturan tersimpan."; })
+    .catch(function (err) { $("settingsMsg").textContent = err.message; });
+});
+$("testSound").addEventListener("click", function () { unlockAudio(); beep(); setTimeout(beep, 400); setTimeout(beep, 800); });
+$("refreshLogs").addEventListener("click", loadAdmin);
+$("admLogout").addEventListener("click", function () {
+  run("adminLogout", adminToken).catch(function () {}).then(function () { adminToken = null; setPage("entry"); });
+});
+</script>
+</body>
+</html>
